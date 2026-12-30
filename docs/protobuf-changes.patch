@@ -1,0 +1,54 @@
+diff --git a/meshtastic/admin.proto b/meshtastic/admin.proto
+index e2e1eed..0081d8c 100644
+--- a/meshtastic/admin.proto
++++ b/meshtastic/admin.proto
+@@ -533,6 +533,18 @@ message AdminMessage {
+      * to carry passphrase bytes; that hack is retired.
+      */
+     LockdownAuth lockdown_auth = 104;
++
++    /*
++     * Set specified node-num as one of the user's own nodes.
++     * Rebroadcasts from own nodes do not count as delivery
++     * confirmation (implicit ACK) for packets we originate.
++     */
++    uint32 set_own_node = 106;
++
++    /*
++     * Remove the own-node mark from the specified node-num
++     */
++    uint32 remove_own_node = 107;
+   }
+ }
+ 
+diff --git a/meshtastic/deviceonly.proto b/meshtastic/deviceonly.proto
+index b7c377a..1bf0248 100644
+--- a/meshtastic/deviceonly.proto
++++ b/meshtastic/deviceonly.proto
+@@ -169,6 +169,7 @@ message NodeInfoLite {
+    * Bitfield for storing booleans.
+    * LSB 0 is_key_manually_verified
+    * LSB 1 is_muted
++   * LSB 2 is_own_node
+    */
+   uint32 bitfield = 13;
+ }
+diff --git a/meshtastic/mesh.proto b/meshtastic/mesh.proto
+index 2e4b1b1..2f3194d 100644
+--- a/meshtastic/mesh.proto
++++ b/meshtastic/mesh.proto
+@@ -1935,6 +1935,14 @@ message NodeInfo {
+    * Persistes between NodeDB internal clean ups
+    */
+   bool is_muted = 13;
++
++  /*
++   * True if this is one of the user's own nodes.
++   * Rebroadcasts from own nodes do not count as delivery confirmation
++   * (implicit ACK) for packets we originate.
++   * LSB 2 of the NodeInfoLite bitfield on device.
++   */
++  bool is_own_node = 16;
+ }
+ 
+ /*
